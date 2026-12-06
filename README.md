@@ -1,5 +1,9 @@
 # FinTrack — Personal Finance Manager
 
+> **Live app:** https://fintrack-plum-alpha.vercel.app
+>
+> **Full technical documentation** (architecture, security, PWA, deployment, maintenance): [DOCUMENTATION.md](DOCUMENTATION.md)
+>
 > **Online chalana, mobile par install karna, doosron ko dena aur update karna:** [GUIDE.md](GUIDE.md) dekhein (Roman Urdu, step-by-step).
 
 A personal finance app for recording income and expenses in **PKR**, planning monthly budgets, tracking savings, and producing monthly reports.
@@ -170,7 +174,7 @@ Four tables, each with a `user_id` column linking it to the signed-in user:
 
 **About keys:** the `anon` key is *meant* to be public, and RLS protects your data. **Never** put the `service_role` key in this app or any frontend code. `.env.local` is already in `.gitignore`, so it won't be committed.
 
-**Email confirmation:** Supabase asks new users to confirm their email by default. After signing up, click the link in the email, then sign in. (You can turn this off under Authentication → Providers → Email.)
+**Email confirmation:** Supabase asks new users to confirm their email by default (it is turned off in the live FinTrack project). After signing up, click the link in the email, then sign in. (You can turn this off under Authentication → Providers → Email.)
 
 **Moving local data to Supabase:** in local mode, go to **Settings → Download backup**. Switch to Supabase, sign up, then use **Settings → Restore backup**.
 
@@ -230,7 +234,6 @@ Money is added in paisa (whole numbers) internally, so `0.1 + 0.2` errors can't 
 
 **Limitations (honest list):**
 
-- **Supabase mode** passes the type checker and implements the same interface as local mode, but **it hasn't been run against a live Supabase project yet**. Test it with your own project before relying on it.
 - **Restore in Supabase mode** runs as several requests, not one database transaction. If your connection drops mid-restore, run the restore again with the same file.
 - **Recurring rules** are monthly only, and transactions are created when you open the app (not in the background).
 - **Local mode** doesn't encrypt data at rest and has no password reset (see section 2).
