@@ -12,7 +12,7 @@ export function cn(...classes: (string | false | null | undefined)[]) {
 // ---------- Button ----------
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const variants: Record<Variant, string> = {
-  primary: 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm shadow-emerald-600/20',
+  primary: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-600/25',
   secondary:
     'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-800',
   ghost: 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800',
@@ -31,7 +31,7 @@ export function Button({
     <button
       {...rest}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' ? 'px-2.5 py-1.5 text-xs' : 'px-4 py-2 text-sm',
         variants[variant],
         className,
@@ -62,7 +62,7 @@ export function IconButton({ icon: Icon, label, className, ...rest }: ButtonHTML
 // ---------- Card ----------
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn('rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900', className)}>
+    <div className={cn('rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90', className)}>
       {children}
     </div>
   );
@@ -159,10 +159,11 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
       <div className="animate-fade-in absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={onClose} />
       <div
         className={cn(
-          'animate-scale-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-6 shadow-2xl sm:rounded-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800',
+          'animate-sheet-up sm:animate-scale-in relative max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-6 dark:bg-slate-900 dark:ring-1 dark:ring-slate-800',
           wide ? 'sm:max-w-2xl' : 'sm:max-w-lg',
         )}
       >
+        <div className="mx-auto -mt-2 mb-3 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden dark:bg-slate-700" />
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
           <IconButton icon={X} label="Close" onClick={onClose} />
@@ -229,9 +230,12 @@ export function Badge({ children, tone = 'slate' }: { children: ReactNode; tone?
 
 export function EmptyState({ icon: Icon, title, message, action }: { icon: LucideIcon; title: string; message: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="mb-3 rounded-2xl bg-slate-100 p-3 dark:bg-slate-800">
-        <Icon className="h-6 w-6 text-slate-400" />
+    <div className="animate-fade-in flex flex-col items-center justify-center px-4 py-12 text-center">
+      <div className="relative mb-4">
+        <div className="absolute inset-0 rounded-2xl bg-emerald-400/20 blur-xl" />
+        <div className="animate-float relative rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100 p-4 dark:from-emerald-950 dark:to-teal-900">
+          <Icon className="h-7 w-7 text-emerald-600 dark:text-emerald-400" />
+        </div>
       </div>
       <p className="font-medium">{title}</p>
       <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">{message}</p>
@@ -243,9 +247,9 @@ export function EmptyState({ icon: Icon, title, message, action }: { icon: Lucid
 // ---------- Page header & month switcher ----------
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="animate-slide-up mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -256,9 +260,9 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 export function MonthSwitcher({ month, onChange }: { month: string; onChange: (m: string) => void }) {
   const isCurrent = month === currentMonth();
   return (
-    <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+    <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
       <IconButton icon={ChevronLeft} label="Previous month" onClick={() => onChange(addMonths(month, -1))} />
-      <span className="min-w-32 px-2 text-center text-sm font-medium">{formatMonth(month)}</span>
+      <span key={month} className="animate-fade-in min-w-32 px-2 text-center text-sm font-semibold">{formatMonth(month)}</span>
       <IconButton icon={ChevronRight} label="Next month" onClick={() => onChange(addMonths(month, 1))} />
       {!isCurrent && (
         <button onClick={() => onChange(currentMonth())} className="ml-1 rounded-md px-2 py-1 text-xs font-medium text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950">
@@ -271,4 +275,9 @@ export function MonthSwitcher({ month, onChange }: { month: string; onChange: (m
 
 export function Spinner() {
   return <div className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />;
+}
+
+/** Grey shimmering placeholder shown while data loads. */
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={cn('skeleton', className)} aria-hidden="true" />;
 }

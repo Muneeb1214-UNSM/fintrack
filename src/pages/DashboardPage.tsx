@@ -16,6 +16,9 @@ import { AccountBadge } from '../components/TransactionList';
 import { CHART, ChartEmpty, MoneyTooltip, useChartColors } from '../components/charts';
 import { InsightItem } from './InsightsPage';
 import { BudgetAccountPanel, IncomeAccountPanel, Tabs } from '../components/AccountPanels';
+import { DashboardHero } from '../components/DashboardHero';
+import { GettingStarted } from '../components/GettingStarted';
+import { AnimatedPKR, AnimatedPct } from '../components/AnimatedNumber';
 
 export default function DashboardPage() {
   const { data, month, setMonth, categoryById } = useData();
@@ -53,15 +56,21 @@ export default function DashboardPage() {
         actions={
           <>
             <MonthSwitcher month={month} onChange={setMonth} />
-            <Button variant="secondary" icon={Plus} onClick={() => setAdding('income')}>
-              Income
-            </Button>
-            <Button icon={Plus} onClick={() => setAdding('expense')}>
-              Expense
-            </Button>
+            {/* On phones the green + button at the bottom is used instead. */}
+            <div className="hidden gap-2 lg:flex">
+              <Button variant="secondary" icon={Plus} onClick={() => setAdding('income')}>
+                Income
+              </Button>
+              <Button icon={Plus} onClick={() => setAdding('expense')}>
+                Expense
+              </Button>
+            </div>
           </>
         }
       />
+
+      <DashboardHero s={s} month={month} />
+      <GettingStarted />
 
       <Tabs
         value={tab}
@@ -78,20 +87,20 @@ export default function DashboardPage() {
 
       {tab === 'overview' && (
       <>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           label="Monthly budget"
-          value={s.hasBudget ? formatPKR(s.budget) : 'Not set'}
+          value={s.hasBudget ? <AnimatedPKR value={s.budget} /> : 'Not set'}
           icon={Target}
           tone="blue"
           valueClass={!s.hasBudget ? 'text-slate-400' : undefined}
           sub={!s.hasBudget ? <Link to="/budget" className="text-emerald-600 hover:underline dark:text-emerald-400">Set a budget →</Link> : 'Planned spending limit'}
         />
-        <StatCard label="Total income" value={formatPKR(s.income)} icon={TrendingUp} tone="emerald" sub={`${s.incomeCount} income record${s.incomeCount === 1 ? '' : 's'}`} />
-        <StatCard label="Total expenses" value={formatPKR(s.expenses)} icon={TrendingDown} tone="red" sub={`Budget ${formatPKR(s.budgetExpenses)} · Income ${formatPKR(s.incomeExpenses)}`} />
+        <StatCard label="Total income" value={<AnimatedPKR value={s.income} />} icon={TrendingUp} tone="emerald" sub={`${s.incomeCount} income record${s.incomeCount === 1 ? '' : 's'}`} />
+        <StatCard label="Total expenses" value={<AnimatedPKR value={s.expenses} />} icon={TrendingDown} tone="red" sub={`Budget ${formatPKR(s.budgetExpenses)} · Income ${formatPKR(s.incomeExpenses)}`} />
         <StatCard
           label="Remaining budget"
-          value={s.hasBudget ? formatPKR(s.remaining) : '—'}
+          value={s.hasBudget ? <AnimatedPKR value={s.remaining} /> : '—'}
           icon={Wallet}
           tone={s.hasBudget && s.remaining < 0 ? 'red' : 'violet'}
           valueClass={s.hasBudget && s.remaining < 0 ? 'text-red-600 dark:text-red-400' : undefined}
@@ -99,7 +108,7 @@ export default function DashboardPage() {
         />
         <StatCard
           label="Savings this month"
-          value={formatPKR(s.savings)}
+          value={<AnimatedPKR value={s.savings} />}
           icon={PiggyBank}
           tone={s.savings < 0 ? 'red' : 'emerald'}
           valueClass={s.savings < 0 ? 'text-red-600 dark:text-red-400' : undefined}
@@ -107,7 +116,7 @@ export default function DashboardPage() {
         />
         <StatCard
           label="Budget usage"
-          value={s.usagePct !== null ? `${s.usagePct.toFixed(1)}%` : '—'}
+          value={s.usagePct !== null ? <AnimatedPct value={s.usagePct} /> : '—'}
           icon={Gauge}
           tone={s.usagePct !== null && s.usagePct >= 90 ? 'red' : s.usagePct !== null && s.usagePct >= 75 ? 'amber' : 'slate'}
           sub={s.hasBudget ? `${formatPKR(s.budgetExpenses)} of ${formatPKR(s.budget)}` : 'Set a budget to track usage'}
@@ -115,7 +124,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Budget progress */}
-      <Card className="mt-4">
+      <Card className="animate-slide-up mt-4 [animation-delay:0.3s]">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-sm font-medium text-slate-500">Monthly budget consumed</p>
@@ -216,7 +225,7 @@ export default function DashboardPage() {
               {recent.map((t) => {
                 const c = categoryById(t.categoryId);
                 return (
-                  <li key={t.id} className="flex items-center gap-3 px-2 py-2.5">
+                  <li key={t.id} className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-semibold text-white" style={{ background: c?.color }}>
                       {c?.name.charAt(0)}
                     </span>

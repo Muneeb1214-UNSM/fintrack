@@ -5,7 +5,7 @@
 //
 // Every expense belongs to exactly one of them (the "Paid from" choice on the form).
 
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, ArrowDownCircle, Gauge, Plus, Target, TrendingUp, Wallet } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { budgetAlerts, monthSummary, txInMonth } from '../lib/calculations';
@@ -18,8 +18,28 @@ import { TransactionForm } from './TransactionForm';
 
 /** Simple tab bar used by the Dashboard and Income page. */
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { value: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
+  // A white "pill" slides under the selected tab.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = wrap.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+      if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [value, tabs.length]);
+
   return (
-    <div className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 dark:bg-slate-800/70" role="tablist">
+    <div ref={wrap} className="relative mb-5 flex gap-1 overflow-x-auto rounded-2xl bg-slate-200/60 p-1 dark:bg-slate-800/70" role="tablist">
+      {pill && (
+        <span
+          aria-hidden="true"
+          className="absolute top-1 bottom-1 rounded-xl bg-white shadow-sm transition-all duration-300 ease-out dark:bg-slate-950"
+          style={{ left: pill.left, width: pill.width }}
+        />
+      )}
       {tabs.map((t) => (
         <button
           key={t.value}
@@ -27,8 +47,8 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { valu
           aria-selected={value === t.value}
           onClick={() => onChange(t.value)}
           className={cn(
-            'flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-colors',
-            value === t.value ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-950 dark:text-slate-100' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200',
+            'relative z-10 flex-1 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-colors duration-200',
+            value === t.value ? 'text-slate-900 dark:text-slate-100' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200',
           )}
         >
           {t.label}

@@ -12,7 +12,7 @@ import { DataProvider, useData } from './context/DataContext';
 import { Layout } from './components/layout/Layout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UpdatePrompt } from './components/UpdatePrompt';
-import { Button, Spinner } from './components/ui';
+import { Button, Skeleton, Spinner } from './components/ui';
 import AuthPage, { SetNewPasswordPage } from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
 import TransactionsPage from './pages/TransactionsPage';
@@ -24,20 +24,30 @@ import AnalyticsPage from './pages/AnalyticsPage';
 import ReportsPage from './pages/ReportsPage';
 import InsightsPage from './pages/InsightsPage';
 import SettingsPage from './pages/SettingsPage';
+import HelpPage from './pages/HelpPage';
 
 function FullScreen({ children }: { children: ReactNode }) {
   return <div className="flex min-h-screen items-center justify-center p-6">{children}</div>;
 }
 
+/** Grey placeholders in the shape of the dashboard while data loads. */
+function LoadingScreen() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-6 lg:pl-72" aria-busy="true" aria-label="Loading your data">
+      <Skeleton className="mb-5 h-48 rounded-3xl" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="h-28 rounded-2xl" />
+        ))}
+      </div>
+      <Skeleton className="mt-4 h-24 rounded-2xl" />
+    </div>
+  );
+}
+
 function AppRoutes() {
   const { loading, loadError, reload } = useData();
-  if (loading) {
-    return (
-      <FullScreen>
-        <Spinner />
-      </FullScreen>
-    );
-  }
+  if (loading) return <LoadingScreen />;
   if (loadError) {
     return (
       <FullScreen>
@@ -65,6 +75,7 @@ function AppRoutes() {
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/insights" element={<InsightsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/help" element={<HelpPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
