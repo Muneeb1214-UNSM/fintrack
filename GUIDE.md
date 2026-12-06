@@ -1,5 +1,8 @@
 # FinTrack ko online chalane ki mukammal guide
 
+> **Aapki app ka address:** https://fintrack-plum-alpha.vercel.app
+> Setup mukammal hai: Supabase (database), GitHub (Muneeb1214-UNSM/fintrack, private) aur Vercel (auto-deploy) teeno jur chuke hain. Neeche wale steps 1–4 ho chuke hain; rozana use ke liye step 5–7 dekhein.
+
 Is guide ke baad:
 
 - App ka apna web address hoga (jaise `https://fintrack-abc.vercel.app`), jo mobile aur computer dono par khulega.
